@@ -1,0 +1,90 @@
+name: DerScanner Security Scan
+description: Scan your code with DerScanner static analysis, upload findings to GitHub code scanning (SARIF), and fail the build on a severity threshold.
+author: DerScanner
+branding:
+  icon: shield
+  color: blue
+inputs:
+  api-key:
+    description: DerScanner API key. Store it as a repository secret, e.g. secrets.DERSCANNER_API_KEY.
+    required: true
+  url:
+    description: DerScanner address. Use your own address for an on-premise installation.
+    required: false
+    default: https://cloud.derscanner.com
+  path:
+    description: Folder to scan, relative to the repository root.
+    required: false
+    default: .
+  fail-on:
+    description: Fail the job when findings at this severity or above remain. One of critical, medium, low, info, none.
+    required: false
+    default: critical
+  project-name:
+    description: DerScanner project name. Defaults to the scanned folder name.
+    required: false
+    default: ""
+  languages:
+    description: Comma-separated DerScanner language ids (for example PYTHON,JAVA). Detected from file extensions when empty.
+    required: false
+    default: ""
+  sarif-file:
+    description: Where to write the SARIF results.
+    required: false
+    default: derscanner.sarif
+  upload-sarif:
+    description: Upload the SARIF file to GitHub code scanning (needs permission security-events write).
+    required: false
+    default: "true"
+  wait-minutes:
+    description: How long to wait for the scan to finish.
+    required: false
+    default: "30"
+outputs:
+  sarif-file:
+    description: Path of the SARIF file.
+    value: ${{ inputs.sarif-file }}
+  exit-code:
+    description: 0 passed, 1 findings at the threshold, 2 scan error.
+    value: ${{ steps.scan.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+    - id: scan
+      shell: bash
+      env:
+        DERSCANNER_API_KEY: ${{ inputs.api-key }}
+        DERSCANNER_URL: ${{ inputs.url }}
+        DERSCANNER_WAIT_MINUTES: ${{ inputs.wait-minutes }}
+        IN_PATH: ${{ inputs.path }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_PROJECT: ${{ inputs.project-name }}
+        IN_LANGS: ${{ inputs.languages }}
+        IN_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        args=(ci --path "$IN_PATH" --sarif "$IN_SARIF" --fail-on "$IN_FAIL_ON" --repo-root "$GITHUB_WORKSPACE")
+        [ -n "$IN_PROJECT" ] && args+=(--project-name "$IN_PROJECT")
+        [ -n "$IN_LANGS" ] && args+=(--languages "$IN_LANGS")
+        set +e
+        npx -y derscanner-mcp@0.1.0 "${args[@]}"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit 0
+    - if: inputs.upload-sarif == 'true' && hashFiles(inputs.sarif-file) != ''
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: derscanner
+    - shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        case "$CODE" in
+          0) echo "DerScanner: passed." ;;
+          1) echo "::error::DerScanner found issues at or above the fail-on level. See the Security tab."; exit 1 ;;
+          *) echo "::error::DerScanner scan failed (exit $CODE). See the scan step log."; exit "$CODE" ;;
+        esac
