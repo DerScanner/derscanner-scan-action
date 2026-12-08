@@ -40,6 +40,10 @@ inputs:
     description: How long to wait for the scan to finish.
     required: false
     default: "30"
+  package:
+    description: npm package spec of the DerScanner scanner client to run. Change only to pin another version.
+    required: false
+    default: derscanner-mcp@0.1.0
 outputs:
   sarif-file:
     description: Path of the SARIF file.
@@ -64,12 +68,13 @@ runs:
         IN_PROJECT: ${{ inputs.project-name }}
         IN_LANGS: ${{ inputs.languages }}
         IN_SARIF: ${{ inputs.sarif-file }}
+        IN_PACKAGE: ${{ inputs.package }}
       run: |
         args=(ci --path "$IN_PATH" --sarif "$IN_SARIF" --fail-on "$IN_FAIL_ON" --repo-root "$GITHUB_WORKSPACE")
         [ -n "$IN_PROJECT" ] && args+=(--project-name "$IN_PROJECT")
         [ -n "$IN_LANGS" ] && args+=(--languages "$IN_LANGS")
         set +e
-        npx -y derscanner-mcp@0.1.0 "${args[@]}"
+        npx -y --package="$IN_PACKAGE" derscanner-mcp "${args[@]}"
         code=$?
         set -e
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
