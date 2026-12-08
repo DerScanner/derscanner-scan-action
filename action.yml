@@ -54,12 +54,22 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: "22"
+    # Installed without the API key in the environment and without install scripts.
+    - id: install
+      shell: bash
+      env:
+        IN_PACKAGE: ${{ inputs.package }}
+      run: |
+        prefix="$RUNNER_TEMP/derscanner-client"
+        npm install --global --prefix "$prefix" --ignore-scripts --no-audit --no-fund "$IN_PACKAGE"
+        echo "bin=$prefix/bin/derscanner-mcp" >> "$GITHUB_OUTPUT"
     - id: scan
       shell: bash
       env:
+        DERSCANNER_BIN: ${{ steps.install.outputs.bin }}
         DERSCANNER_API_KEY: ${{ inputs.api-key }}
         DERSCANNER_URL: ${{ inputs.url }}
         DERSCANNER_WAIT_MINUTES: ${{ inputs.wait-minutes }}
@@ -68,19 +78,18 @@ runs:
         IN_PROJECT: ${{ inputs.project-name }}
         IN_LANGS: ${{ inputs.languages }}
         IN_SARIF: ${{ inputs.sarif-file }}
-        IN_PACKAGE: ${{ inputs.package }}
       run: |
         args=(ci --path "$IN_PATH" --sarif "$IN_SARIF" --fail-on "$IN_FAIL_ON" --repo-root "$GITHUB_WORKSPACE")
         [ -n "$IN_PROJECT" ] && args+=(--project-name "$IN_PROJECT")
         [ -n "$IN_LANGS" ] && args+=(--languages "$IN_LANGS")
         set +e
-        npx -y --package="$IN_PACKAGE" derscanner-mcp "${args[@]}"
+        "$DERSCANNER_BIN" "${args[@]}"
         code=$?
         set -e
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         exit 0
     - if: inputs.upload-sarif == 'true' && hashFiles(inputs.sarif-file) != ''
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
       with:
         sarif_file: ${{ inputs.sarif-file }}
         category: derscanner
