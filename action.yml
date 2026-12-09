@@ -43,7 +43,7 @@ inputs:
   package:
     description: npm package spec of the DerScanner scanner client to run. Change only to pin another version.
     required: false
-    default: derscanner-mcp@0.1.1
+    default: derscanner-mcp@0.1.2
 outputs:
   sarif-file:
     description: Path of the SARIF file.

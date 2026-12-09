@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Runs `derscanner-mcp@0.1.2` (clear error when `url` is not a DerScanner API).
+- derscanner.com links carry source tags.
+
 ## 0.1.1
 
 - Runs `derscanner-mcp@0.1.1`.

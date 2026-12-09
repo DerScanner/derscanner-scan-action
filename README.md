@@ -45,7 +45,7 @@ jobs:
 | `sarif-file` | `derscanner.sarif` | Where the SARIF results are written. |
 | `upload-sarif` | `true` | Upload the SARIF file to GitHub code scanning. |
 | `wait-minutes` | `30` | How long to wait for the scan to finish. |
-| `package` | `derscanner-mcp@0.1.1` | npm package of the DerScanner client the action runs. Change only to pin another version. |
+| `package` | `derscanner-mcp@0.1.2` | npm package of the DerScanner client the action runs. Change only to pin another version. |
 
 Outputs: `sarif-file` (path of the SARIF file) and `exit-code` (`0` passed, `1` findings at
 `fail-on` or above, `2` scan error).
