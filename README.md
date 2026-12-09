@@ -1,13 +1,13 @@
 # DerScanner Security Scan
 
-GitHub Action that scans your code with [DerScanner](https://derscanner.com) static analysis,
+GitHub Action that scans your code with [DerScanner](https://derscanner.com/?utm_source=github&utm_medium=agents) static analysis,
 uploads the findings to the repository's **Security > Code scanning** tab as SARIF, and fails the
 job when findings at a chosen severity or above remain.
 
 ## Usage
 
 1. In DerScanner open **Account > Access Data > Token & Password** and create an API token.
-   No account yet? Request a free pilot at [derscanner.com/agents](https://derscanner.com/agents).
+   No account yet? Request a free pilot at [derscanner.com/agents](https://derscanner.com/agents?utm_source=github&utm_medium=agents).
 2. Add the token to your repository as the secret `DERSCANNER_API_KEY`
    (**Settings > Secrets and variables > Actions**).
 3. Add `.github/workflows/derscanner.yml`:
