@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: derscanner/derscanner-scan-action@v1
+      - uses: DerScanner/derscanner-scan-action@v1
         with:
           api-key: ${{ secrets.DERSCANNER_API_KEY }}
           fail-on: critical
@@ -57,7 +57,7 @@ The action packs the folder in `path` into a zip archive (respecting `.gitignore
 results are stored in your DerScanner account. The SARIF file is uploaded to GitHub only when
 `upload-sarif` is `true`.
 
-The action runs [`derscanner-mcp`](https://github.com/derscanner/derscanner-mcp) in its CI mode; the
+The action runs [`derscanner-mcp`](https://github.com/DerScanner/derscanner-mcp) in its CI mode; the
 same package connects AI coding agents (Claude Code, Cursor, Codex, Copilot) to DerScanner.
 
 ## License
