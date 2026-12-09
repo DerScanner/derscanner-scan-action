@@ -50,6 +50,28 @@ jobs:
 Outputs: `sarif-file` (path of the SARIF file) and `exit-code` (`0` passed, `1` findings at
 `fail-on` or above, `2` scan error).
 
+## On-premise DerScanner
+
+Set `url` to your DerScanner address. The runner must be able to reach it, so for a DerScanner inside
+your network use a self-hosted runner. If the server uses a self-signed or private-CA certificate, put
+the CA certificate (PEM) on the runner and set `NODE_EXTRA_CA_CERTS` for the job:
+
+```yaml
+jobs:
+  scan:
+    runs-on: self-hosted
+    env:
+      NODE_EXTRA_CA_CERTS: /etc/ssl/company-ca.pem
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DerScanner/derscanner-scan-action@v1
+        with:
+          api-key: ${{ secrets.DERSCANNER_API_KEY }}
+          url: https://derscanner.example.corp
+```
+
+Do not switch certificate checks off (`NODE_TLS_REJECT_UNAUTHORIZED=0`).
+
 ## What is sent where
 
 The action packs the folder in `path` into a zip archive (respecting `.gitignore`, never including
